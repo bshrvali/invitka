@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AdminGate } from '../components/AdminGate';
 import { PhonePreview } from '../components/PhonePreview';
 import { Toast } from '../components/Toast';
 import { StepActivity } from '../components/steps/StepActivity';
@@ -124,18 +125,26 @@ export function AdminEditPage() {
 
   if (missing) {
     return (
-      <main className="wrap admin-page">
-        <div className="card panel admin-empty">
-          <h2>{t('adminMissing')}</h2>
-          <button type="button" className="btn" onClick={() => navigate('/admin')}>
-            {t('adminBack')}
-          </button>
-        </div>
-      </main>
+      <AdminGate>
+        <main className="wrap admin-page">
+          <div className="card panel admin-empty">
+            <h2>{t('adminMissing')}</h2>
+            <button type="button" className="btn" onClick={() => navigate('/admin')}>
+              {t('adminBack')}
+            </button>
+          </div>
+        </main>
+      </AdminGate>
     );
   }
 
-  if (!state) return null;
+  if (!state) {
+    return (
+      <AdminGate>
+        <main className="wrap admin-page" />
+      </AdminGate>
+    );
+  }
 
   const stepMeta = [
     { title: t('stepShort1'), aria: t('stepAria1') },
@@ -146,7 +155,7 @@ export function AdminEditPage() {
   ];
 
   return (
-    <>
+    <AdminGate>
       <main className="wrap admin-page">
         <header className="admin-hero">
           <div className="admin-edit-heading">
@@ -245,6 +254,6 @@ export function AdminEditPage() {
         </div>
       </main>
       <Toast message={toast} />
-    </>
+    </AdminGate>
   );
 }

@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useI18n } from '../i18n/I18nContext';
 import { getLastInviteId } from '../lib/storage';
+import { isAdminUnlocked } from '../lib/visits';
 import type { Lang } from '../i18n/types';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -8,6 +10,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
   const lastId = getLastInviteId();
   const hideChrome = pathname.startsWith('/i/');
+  const [adminVisible, setAdminVisible] = useState(() => isAdminUnlocked());
+
+  useEffect(() => {
+    const sync = () => setAdminVisible(isAdminUnlocked());
+    window.addEventListener('ik-admin-unlock', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('ik-admin-unlock', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
 
   return (
     <div className={`app-shell${hideChrome ? ' app-shell--invite' : ''}`}>
@@ -33,12 +46,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {t('navPreviewLink')}
                 </NavLink>
               ) : null}
-              <NavLink
-                to="/admin"
-                className={({ isActive }) => `app-menu-link${isActive ? ' on' : ''}`}
-              >
-                {t('navAdmin')}
-              </NavLink>
+              {adminVisible ? (
+                <NavLink
+                  to="/admin"
+                  className={({ isActive }) => `app-menu-link${isActive ? ' on' : ''}`}
+                >
+                  {t('navAdmin')}
+                </NavLink>
+              ) : null}
             </nav>
 
             <div className="lang-switch" role="group" aria-label={t('langLabel')}>

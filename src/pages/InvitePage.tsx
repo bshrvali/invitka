@@ -14,6 +14,7 @@ import {
   type InviteAnswer,
   type InviteRecord,
 } from '../lib/storage';
+import { trackInviteVisit } from '../lib/visits';
 
 type Phase =
   | 'loading'
@@ -61,6 +62,10 @@ export function InvitePage() {
 
   const state = record?.state;
   const musicId = state?.music ? parseYouTubeId(state.music) : '';
+
+  useEffect(() => {
+    if (id) void trackInviteVisit(id);
+  }, [id]);
 
   useEffect(() => {
     const found = getInvite(id);

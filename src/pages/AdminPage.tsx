@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { AdminGate } from '../components/AdminGate';
 import { Toast } from '../components/Toast';
 import { useI18n } from '../i18n/I18nContext';
 import { clearAnswer, deleteInvite, getAnswer, listInvites } from '../lib/storage';
+import { fetchInviteVisits, type VisitRecord } from '../lib/visits';
 
 function inviteUrl(id: string) {
   return `${window.location.origin}/i/${id}`;
@@ -13,6 +15,10 @@ export function AdminPage() {
   const navigate = useNavigate();
   const [version, setVersion] = useState(0);
   const [toast, setToast] = useState('');
+  const [infoId, setInfoId] = useState<string | null>(null);
+  const [visits, setVisits] = useState<VisitRecord[]>([]);
+  const [infoLoading, setInfoLoading] = useState(false);
+  const [infoError, setInfoError] = useState('');
 
   const rows = useMemo(
     () =>
@@ -28,6 +34,27 @@ export function AdminPage() {
     const id = window.setTimeout(() => setToast(''), 2200);
     return () => window.clearTimeout(id);
   }, [toast]);
+
+  useEffect(() => {
+    if (!infoId) return;
+    let cancelled = false;
+    setInfoLoading(true);
+    setInfoError('');
+    setVisits([]);
+    fetchInviteVisits(infoId)
+      .then((list) => {
+        if (!cancelled) setVisits(list);
+      })
+      .catch(() => {
+        if (!cancelled) setInfoError(t('adminInfoError'));
+      })
+      .finally(() => {
+        if (!cancelled) setInfoLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [infoId, t]);
 
   const locale = lang === 'az' ? 'az-AZ' : 'en-US';
 
@@ -69,8 +96,14 @@ export function AdminPage() {
     setToast(t('adminDeleteOk'));
   };
 
+  const deviceLabel = (v: VisitRecord) => {
+    const type =
+      v.deviceType === 'mobile' ? '📱' : v.deviceType === 'tablet' ? '📲' : '💻';
+    return `${type} ${v.os} · ${v.browser}`;
+  };
+
   return (
-    <>
+    <AdminGate>
       <main className="wrap admin-page">
         <header className="admin-hero">
           <h1>{t('adminTitle')}</h1>
@@ -115,6 +148,13 @@ export function AdminPage() {
                 ) : null}
 
                 <div className="admin-actions">
+                  <button
+                    type="button"
+                    className="btn ghost mini"
+                    onClick={() => setInfoId(record.id)}
+                  >
+                    {t('adminInfo')}
+                  </button>
                   <button type="button" className="btn ghost mini" onClick={() => onCopy(record.id)}>
                     {t('adminCopy')}
                   </button>
@@ -153,7 +193,75 @@ export function AdminPage() {
           </ul>
         )}
       </main>
+
+      {infoId ? (
+        <div className="consent-gate admin-info-gate" role="dialog" aria-modal="true">
+          <div className="consent-card card admin-info-card">
+            <div className="admin-info-head">
+              <div>
+                <h2>{t('adminInfoTitle')}</h2>
+                <p className="muted">
+                  {t('adminInfoLead')} · <code>{infoId}</code>
+                </p>
+              </div>
+              <button type="button" className="btn ghost mini" onClick={() => setInfoId(null)}>
+                {t('adminInfoClose')}
+              </button>
+            </div>
+
+            {infoLoading ? <p className="muted">{t('adminInfoLoading')}</p> : null}
+            {infoError ? <p className="admin-gate-error">{infoError}</p> : null}
+
+            {!infoLoading && !infoError && visits.length === 0 ? (
+              <p className="muted">{t('adminInfoEmpty')}</p>
+            ) : null}
+
+            {!infoLoading && visits.length > 0 ? (
+              <>
+                <p className="admin-info-count">{t('adminInfoCount', { n: visits.length })}</p>
+                <ul className="admin-visit-list">
+                  {visits.map((v) => (
+                    <li key={v.id} className="admin-visit">
+                      <div className="admin-visit-top">
+                        <strong>{deviceLabel(v)}</strong>
+                        <span className="muted">{formatCreated(v.at)}</span>
+                      </div>
+                      <dl className="admin-visit-grid">
+                        <div>
+                          <dt>{t('adminInfoIp')}</dt>
+                          <dd>{v.ip || '—'}</dd>
+                        </div>
+                        <div>
+                          <dt>{t('adminInfoScreen')}</dt>
+                          <dd>
+                            {v.screen || '—'}
+                            {v.viewport ? ` / ${v.viewport}` : ''}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>{t('adminInfoTz')}</dt>
+                          <dd>{v.timezone || '—'}</dd>
+                        </div>
+                        <div>
+                          <dt>{t('adminInfoBrowser')}</dt>
+                          <dd>
+                            {v.browser} · {v.language || '—'}
+                          </dd>
+                        </div>
+                      </dl>
+                      <p className="admin-visit-ua muted" title={v.userAgent}>
+                        {v.userAgent}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       <Toast message={toast} />
-    </>
+    </AdminGate>
   );
 }
