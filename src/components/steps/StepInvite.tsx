@@ -218,6 +218,18 @@ export function StepInvite({
         onToast={onToast}
       />
 
+      <label className="act-allow-custom">
+        <input
+          type="checkbox"
+          checked={!!state.askLocation}
+          onChange={(e) => patch({ askLocation: e.target.checked })}
+        />
+        <span>
+          <strong>{t('askLocation')}</strong>
+          <small>{t('askLocationHint')}</small>
+        </span>
+      </label>
+
       <div className="subhead">{t('screen1Block')}</div>
       <div className="lbl">{t('imageLabel')}</div>
       <ImagePicker value={state.image1} onChange={(image1) => patch({ image1 })} onToast={onToast} />

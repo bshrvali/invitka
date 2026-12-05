@@ -95,6 +95,13 @@ export function deleteInvite(id: string) {
   }
 }
 
+export function duplicateInvite(id: string): InviteRecord | null {
+  const existing = getInvite(id);
+  if (!existing) return null;
+  const clone = JSON.parse(JSON.stringify(existing.state)) as InviteState;
+  return saveInvite(clone, existing.lang);
+}
+
 export function getLastInviteId(): string {
   try {
     return localStorage.getItem(LAST_ID_KEY) || '';

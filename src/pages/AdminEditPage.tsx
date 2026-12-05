@@ -41,6 +41,7 @@ export function AdminEditPage() {
       ...base,
       ...found.state,
       actAllowCustom: found.state.actAllowCustom ?? true,
+      askLocation: found.state.askLocation ?? false,
     });
     setInviteLang(found.lang);
   }, [id]);

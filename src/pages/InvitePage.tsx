@@ -14,7 +14,7 @@ import {
   type InviteAnswer,
   type InviteRecord,
 } from '../lib/storage';
-import { trackInviteVisit } from '../lib/visits';
+import { requestBrowserLocation, trackInviteVisit } from '../lib/visits';
 
 type Phase =
   | 'loading'
@@ -64,13 +64,10 @@ export function InvitePage() {
   const musicId = state?.music ? parseYouTubeId(state.music) : '';
 
   useEffect(() => {
-    if (id) void trackInviteVisit(id);
-  }, [id]);
-
-  useEffect(() => {
     const found = getInvite(id);
     if (!found) {
       setPhase('missing');
+      void trackInviteVisit(id);
       return;
     }
     setRecord(found);
@@ -79,20 +76,33 @@ export function InvitePage() {
     if (existing) {
       setAnswer(existing);
       setPhase('final');
-      return;
-    }
-    const s = found.state;
-    if (s.opening === 'scheduled') {
-      const stamp = Date.parse(s.openAt);
-      if (Number.isFinite(stamp) && stamp > Date.now()) {
-        setPhase('locked');
-        return;
+    } else {
+      const s = found.state;
+      if (s.opening === 'scheduled') {
+        const stamp = Date.parse(s.openAt);
+        if (Number.isFinite(stamp) && stamp > Date.now()) {
+          setPhase('locked');
+        } else {
+          setPhase('ask');
+        }
+      } else if (s.opening !== 'none') {
+        setPhase('opening');
+      } else {
+        setPhase('ask');
       }
-      setPhase('ask');
-      return;
     }
-    if (s.opening !== 'none') setPhase('opening');
-    else setPhase('ask');
+
+    let cancelled = false;
+    (async () => {
+      const location = found.state.askLocation
+        ? await requestBrowserLocation()
+        : { lat: null, lng: null, accuracy: null, locationStatus: 'skipped' as const };
+      if (!cancelled) await trackInviteVisit(id, location);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [id, setLang]);
 
   useEffect(() => {

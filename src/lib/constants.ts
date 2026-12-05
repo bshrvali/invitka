@@ -56,6 +56,8 @@ export interface InviteState {
   activities: Activity[];
   /** Recipient may type their own activity instead of picking a preset. */
   actAllowCustom: boolean;
+  /** Ask the recipient for browser geolocation on the first invite screen. */
+  askLocation: boolean;
   finalTitle: string;
   finalDesc: string;
   imageFinal: string;
@@ -265,6 +267,7 @@ export function createInitialState(lang: Lang = 'az'): InviteState {
       { emoji: '☕', name: d.actCoffee },
     ],
     actAllowCustom: true,
+    askLocation: false,
     finalTitle: d.dFinalTitle,
     finalDesc: d.dFinalDesc,
     imageFinal: '/stickers/s5.webp',

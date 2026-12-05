@@ -57,6 +57,21 @@ export const az = {
   adminInfoTz: 'Saat qurşağı',
   adminInfoUa: 'User-Agent',
   adminInfoCount: '{n} açılış',
+  adminInfoLocation: 'Location',
+  adminInfoLocDenied: 'İcazə verilmədi',
+  adminInfoLocUnsupported: 'Dəstəklənmir',
+  adminInfoLocError: 'Alınmadı',
+  adminInfoLocMissing: 'Yoxdur',
+  adminInfoMaps: 'Xəritədə aç',
+  adminDuplicate: 'Dublikat',
+  adminDuplicateOk: 'Dublikat yaradıldı',
+  adminActionInfo: 'Açılış məlumatı',
+  adminActionCopy: 'Linki kopyala',
+  adminActionOpen: 'Dəvəti aç',
+  adminActionEdit: 'Redaktə et',
+  adminActionDuplicate: 'Dublikat yarat',
+  adminActionReset: 'Cavabı sıfırla',
+  adminActionDelete: 'Sil',
 
 
   // consent
@@ -207,6 +222,8 @@ export const az = {
   varDate: 'Tarix',
   varTime: 'Vaxt',
   varActivity: 'Aktivite',
+  askLocation: 'Brauzerdən location istə',
+  askLocationHint: 'Aktivdirsə alıcı birinci ekranda location icazəsi verəcək; IP ilə birlikdə Admin → Info-da görünəcək.',
   actAllowCustom: 'Alıcı öz aktivitesini yaza bilsin',
   actAllowCustomHint:
     'İşarələsəniz, qəbul edən hazır variantlarla yanaşı boş sahəyə istədiyini yazıb göndərə bilər.',

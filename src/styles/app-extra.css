@@ -799,12 +799,46 @@ html[lang='en'] .opening-ribbon-grab::before {
   flex-wrap: wrap;
   gap: 8px;
 }
-.admin-actions .btn.mini {
-  padding: 8px 12px;
-  font-size: 13px;
+.admin-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.admin-icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.admin-icon-btn:hover:not(:disabled) {
+  background: rgba(255, 107, 107, 0.12);
+  border-color: rgba(255, 107, 107, 0.35);
+}
+.admin-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.admin-icon-btn:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
 }
 .admin-danger {
   color: var(--coral) !important;
+}
+.admin-maps-link {
+  color: var(--coral);
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.admin-maps-link:hover {
+  text-decoration: underline;
 }
 .admin-edit-nav-actions {
   display: flex;

@@ -4,6 +4,8 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 const ADMIN_SECRET = 'abracadabra';
 const MAX_VISITS = 200;
 
+type LocationStatus = 'granted' | 'denied' | 'unsupported' | 'error' | 'skipped';
+
 export type VisitRecord = {
   id: string;
   inviteId: string;
@@ -21,6 +23,10 @@ export type VisitRecord = {
   browser: string;
   os: string;
   deviceType: string;
+  lat: number | null;
+  lng: number | null;
+  accuracy: number | null;
+  locationStatus: LocationStatus;
 };
 
 function cors(res: VercelResponse) {
@@ -101,6 +107,17 @@ function isAuthed(req: VercelRequest) {
   return fromHeader === ADMIN_SECRET || fromQuery === ADMIN_SECRET;
 }
 
+function parseCoord(value: unknown, min: number, max: number): number | null {
+  const n = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(n) || n < min || n > max) return null;
+  return n;
+}
+
+function parseLocationStatus(value: unknown): LocationStatus {
+  const allowed: LocationStatus[] = ['granted', 'denied', 'unsupported', 'error', 'skipped'];
+  return allowed.includes(value as LocationStatus) ? (value as LocationStatus) : 'skipped';
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   cors(res);
   if (req.method === 'OPTIONS') {
@@ -119,6 +136,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const userAgent =
       String(body.userAgent || req.headers['user-agent'] || '').slice(0, 500) || 'unknown';
     const parsed = parseUa(userAgent);
+    const lat = parseCoord(body.lat, -90, 90);
+    const lng = parseCoord(body.lng, -180, 180);
+    const accuracyRaw = typeof body.accuracy === 'number' ? body.accuracy : Number(body.accuracy);
+    const accuracy =
+      Number.isFinite(accuracyRaw) && accuracyRaw >= 0 ? Math.min(accuracyRaw, 100_000) : null;
+    const locationStatus = parseLocationStatus(body.locationStatus);
+
     const visit: VisitRecord = {
       id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
       inviteId,
@@ -138,6 +162,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       browser: parsed.browser,
       os: parsed.os,
       deviceType: parsed.deviceType,
+      lat: locationStatus === 'granted' ? lat : null,
+      lng: locationStatus === 'granted' ? lng : null,
+      accuracy: locationStatus === 'granted' ? accuracy : null,
+      locationStatus,
     };
 
     const existing = await readVisits(inviteId);

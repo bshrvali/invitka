@@ -44,6 +44,7 @@ export function CreatePage() {
       ...base,
       ...draft.state,
       actAllowCustom: draft.state.actAllowCustom ?? true,
+      askLocation: draft.state.askLocation ?? false,
     };
   });
   const [step, setStep] = useState(() =>
