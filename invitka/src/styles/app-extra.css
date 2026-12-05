@@ -1,0 +1,678 @@
+/* Fonts via Google — local woff2 paths from the saved site are not bundled.
+   Noto Sans: clean Ə / Ş / Ö / Ü glyphs on invite action buttons. */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Noto+Sans:wght@700;800&family=Unbounded:wght@700&display=swap');
+
+.mini-btn,
+.phone .screen .mini-btn,
+.invite-answers .mini-btn,
+.invite-card .mini-btn {
+  font-family: 'Noto Sans', 'Segoe UI', Manrope, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.lbl {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.consent-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(58, 42, 36, 0.45);
+  backdrop-filter: blur(8px);
+}
+.consent-card {
+  width: min(440px, 100%);
+  padding: 28px;
+}
+.consent-card h2 {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+.consent-card .muted {
+  margin: 0 0 14px;
+  font-size: 15px;
+}
+.consent-card .btn {
+  margin-top: 10px;
+}
+
+/* Simplified opening overlays for constructor preview */
+.phone .screen > .opening-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 28px 18px;
+  text-align: center;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 35% 35%, rgba(255, 255, 255, 0.12), transparent 65%),
+    linear-gradient(145deg, rgba(66, 40, 55, 0.92), rgba(255, 107, 107, 0.88));
+}
+.opening-layer .opening-copy {
+  pointer-events: none;
+}
+.opening-layer .opening-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: pre-line;
+  margin: 0;
+}
+.opening-layer .opening-hint {
+  font-size: 12px;
+  opacity: 0.85;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.ribbon-knot,
+.warm-heart,
+.pull-note {
+  border: 0;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 34px;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  transition: transform 0.18s ease;
+}
+.ribbon-knot:hover,
+.warm-heart:hover,
+.pull-note:hover {
+  transform: scale(1.06);
+}
+.pull-note {
+  width: auto;
+  height: auto;
+  padding: 14px 22px;
+  font-size: 15px;
+  font-weight: 800;
+  font-family: var(--font);
+}
+.fog-opening .fog-glass {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(10px);
+}
+.fog-opening .opening-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.schedule-countdown {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  margin-top: 10px;
+  color: #fff;
+}
+.schedule-countdown span {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.schedule-countdown small {
+  opacity: 0.85;
+  font-size: 12px;
+}
+
+.date-fields-preview {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 12px;
+}
+.date-field-fake {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-weight: 700;
+}
+.date-options-preview {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 12px;
+}
+.date-option-chip {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font: 700 13px/1.3 var(--font);
+  text-align: left;
+}
+
+.pv-secret {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px dashed rgba(255, 255, 255, 0.45);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.pg-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+.pg-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pg-dots {
+  display: flex;
+  gap: 6px;
+}
+.pg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: var(--line);
+  cursor: pointer;
+}
+.pg-dot[aria-current='true'] {
+  background: var(--coral);
+}
+
+.btn.mini {
+  font-size: 14px;
+  padding: 10px 16px;
+}
+
+.track-slider {
+  display: block;
+}
+.track-list {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.track {
+  flex: 0 0 auto;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* ---- App chrome / language menu ---- */
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  backdrop-filter: blur(14px);
+  background: rgba(255, 247, 241, 0.82);
+  border-bottom: 1px solid var(--line);
+}
+.app-topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+}
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--ink);
+}
+.app-brand-mark {
+  font-size: 22px;
+  line-height: 1;
+}
+.app-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.app-menu-link {
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink-soft);
+  padding: 8px 12px;
+  border-radius: 999px;
+}
+.app-menu-link:hover,
+.app-menu-link.on {
+  color: var(--ink);
+  background: rgba(255, 107, 107, 0.12);
+}
+.lang-switch {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--line);
+  margin-left: auto;
+}
+.lang-btn {
+  border: 0;
+  background: transparent;
+  font: 800 12px/1 var(--font);
+  letter-spacing: 0.04em;
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+.lang-btn[aria-pressed='true'] {
+  background: var(--grad-brand);
+  color: #fff;
+}
+.created-card .created-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.created-card .input {
+  margin-top: 8px;
+}
+
+/* ---- Recipient invite experience ---- */
+.invite-page {
+  min-height: calc(100vh - 64px);
+  display: grid;
+  place-items: center;
+  padding: 24px 16px 48px;
+}
+.invite-stage {
+  position: relative;
+  width: min(440px, 100%);
+  min-height: min(780px, calc(100vh - 120px));
+  border-radius: 36px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+.invite-stage > .vibe-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.invite-card {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 36px 24px;
+  gap: 8px;
+}
+.invite-q {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 6vw, 32px);
+  line-height: 1.15;
+  margin: 8px 0 0;
+  text-wrap: balance;
+}
+.invite-sub {
+  margin: 10px 0 0;
+  font-size: 15px;
+  opacity: 0.9;
+  max-width: 28em;
+  line-height: 1.5;
+}
+.invite-answers {
+  margin-top: 22px;
+}
+.invite-answers .mini-btn,
+.invite-card .mini-btn {
+  padding: 14px 26px;
+  border-radius: 100px;
+  font-weight: 700;
+  border: 0;
+  font-size: 16px;
+  cursor: pointer;
+  font-family: 'Noto Sans', 'Segoe UI', Manrope, system-ui, sans-serif;
+}
+.invite-countdown {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.invite-countdown > div {
+  min-width: 64px;
+  padding: 12px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.invite-countdown b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+}
+.invite-countdown small {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  opacity: 0.75;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.invite-date-fields {
+  width: 100%;
+  max-width: 320px;
+  margin-top: 12px;
+  text-align: left;
+}
+.invite-date-fields .lbl,
+.invite-date-fields .input {
+  color: var(--ink);
+}
+.invite-options {
+  width: 100%;
+  max-width: 320px;
+  margin-top: 12px;
+}
+.date-option-chip.on {
+  background: #fff;
+  color: var(--coral);
+  border-color: #fff;
+}
+.invite-acts {
+  width: 100%;
+  margin-top: 16px;
+}
+.invite-badge {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-weight: 800;
+  font-size: 13px;
+}
+.invite-album {
+  width: 100%;
+  max-width: 320px;
+  margin-top: 18px;
+}
+.invite-album img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+}
+.invite-album p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  opacity: 0.9;
+}
+.invite-album-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.invite-voice {
+  width: min(320px, 100%);
+  margin-top: 14px;
+}
+.invite-secret {
+  margin-top: 16px;
+  width: min(320px, 100%);
+  border: 1px dashed rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border-radius: 18px;
+  padding: 16px;
+  font: 800 14px/1.4 var(--font);
+  cursor: pointer;
+  text-align: center;
+}
+.invite-secret.open {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  font-weight: 600;
+  white-space: pre-wrap;
+}
+.invite-secret strong {
+  font-family: var(--font-display);
+}
+.invite-foot {
+  margin-top: 18px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+.invite-stage-opening {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+.opening-layer.live {
+  min-height: 100%;
+}
+.opening-skip-btn {
+  margin-top: 18px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+  font: 600 12px/1.4 var(--font);
+  cursor: pointer;
+  padding: 8px 0;
+}
+.fog-wipe {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.fog-wipe .fog-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(8px);
+}
+.fog-wipe .fog-cta {
+  position: relative;
+  z-index: 1;
+  font-size: 36px;
+}
+
+@media (max-width: 720px) {
+  .app-brand-name {
+    display: none;
+  }
+  .app-menu-link {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}
+
+/* YouTube music picker */
+.yt-picked {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 10px 0 14px;
+  padding: 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid var(--line);
+}
+.yt-picked img {
+  width: 96px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.yt-picked code {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin: 4px 0 8px;
+}
+.yt-presets {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.yt-preset {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 14px;
+  padding: 8px;
+  cursor: pointer;
+  font: 700 13px/1.3 var(--font);
+  color: var(--ink);
+}
+.yt-preset img {
+  width: 72px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.yt-preset.on,
+.yt-preset[aria-pressed='true'] {
+  border-color: var(--coral);
+  background: var(--cream-2);
+}
+.yt-bg-player {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  left: -9999px;
+  bottom: 0;
+}
+
+.act-allow-custom {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 8px 0 18px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 107, 107, 0.22);
+  background: var(--cream);
+  cursor: pointer;
+}
+.act-allow-custom input {
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--coral);
+}
+.act-allow-custom strong {
+  display: block;
+  font-size: 14px;
+}
+.act-allow-custom small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.invite-custom-act {
+  width: min(320px, 100%);
+  margin-top: 16px;
+  text-align: left;
+}
+.invite-custom-act .lbl,
+.invite-custom-act .input {
+  color: var(--ink);
+}
+.invite-custom-act .mini-yes {
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* Recipient stage uses same invite-opening rules as phone preview */
+.invite-stage.stage {
+  isolation: isolate;
+}
+.invite-stage > .invite-opening {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  z-index: 8;
+  padding: 54px 18px 27px;
+  gap: 14px;
+}
+.invite-stage .invite-opening .opening-title {
+  font-size: 23px;
+  max-width: 270px;
+}
+.invite-stage .invite-opening .opening-hint {
+  font-size: 12px;
+  margin-top: 11px;
+}
+
+/* Override Russian grab hint from ported opening.css */
+html[lang='az'] .opening-ribbon-grab::before {
+  content: 'buranı bas';
+}
+html[lang='en'] .opening-ribbon-grab::before {
+  content: 'hold here';
+}

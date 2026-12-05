@@ -1,0 +1,53 @@
+import { Link, NavLink } from 'react-router-dom';
+import { useI18n } from '../i18n/I18nContext';
+import { getLastInviteId } from '../lib/storage';
+import type { Lang } from '../i18n/types';
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const { lang, setLang, t } = useI18n();
+  const lastId = getLastInviteId();
+
+  return (
+    <div className="app-shell">
+      <header className="app-topbar">
+        <div className="wrap app-topbar-inner">
+          <Link to="/" className="app-brand">
+            <span className="app-brand-mark" aria-hidden="true">
+              💌
+            </span>
+            <span className="app-brand-name">{t('appName')}</span>
+          </Link>
+
+          <nav className="app-menu" aria-label="Menu">
+            <NavLink to="/" end className={({ isActive }) => `app-menu-link${isActive ? ' on' : ''}`}>
+              {t('navCreate')}
+            </NavLink>
+            {lastId ? (
+              <NavLink
+                to={`/i/${lastId}`}
+                className={({ isActive }) => `app-menu-link${isActive ? ' on' : ''}`}
+              >
+                {t('navPreviewLink')}
+              </NavLink>
+            ) : null}
+          </nav>
+
+          <div className="lang-switch" role="group" aria-label={t('langLabel')}>
+            {(['az', 'en'] as Lang[]).map((code) => (
+              <button
+                key={code}
+                type="button"
+                className="lang-btn"
+                aria-pressed={lang === code}
+                onClick={() => setLang(code)}
+              >
+                {code === 'az' ? t('langAz') : t('langEn')}
+              </button>
+            ))}
+          </div>
+        </div>
+      </header>
+      {children}
+    </div>
+  );
+}
