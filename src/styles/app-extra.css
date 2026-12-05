@@ -702,3 +702,120 @@ html[lang='az'] .opening-ribbon-grab::before {
 html[lang='en'] .opening-ribbon-grab::before {
   content: 'hold here';
 }
+
+/* ---- Admin ---- */
+.admin-page {
+  padding-bottom: 64px;
+}
+.admin-hero {
+  margin: 28px 0 22px;
+}
+.admin-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 40px);
+  margin: 0 0 8px;
+}
+.admin-hero .muted {
+  margin: 0;
+  max-width: 52ch;
+}
+.admin-edit-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.admin-edit-heading code {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--coral);
+}
+.admin-empty {
+  max-width: 480px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 36px 28px;
+}
+.admin-empty h2 {
+  margin: 0 0 10px;
+}
+.admin-empty .btn {
+  margin-top: 18px;
+}
+.admin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.admin-card {
+  padding: 20px 22px;
+}
+.admin-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.admin-card-meta {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.admin-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+.admin-status {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(58, 42, 36, 0.08);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.admin-status.answered {
+  background: rgba(56, 239, 125, 0.16);
+  color: #0f7a45;
+}
+.admin-question {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.admin-answer {
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-actions .btn.mini {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.admin-danger {
+  color: var(--coral) !important;
+}
+.admin-edit-nav-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+@media (max-width: 640px) {
+  .admin-edit-heading {
+    flex-direction: column;
+  }
+  .admin-card-top {
+    flex-direction: column;
+  }
+}

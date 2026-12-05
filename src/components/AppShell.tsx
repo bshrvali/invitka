@@ -33,6 +33,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {t('navPreviewLink')}
                 </NavLink>
               ) : null}
+              <NavLink
+                to="/admin"
+                className={({ isActive }) => `app-menu-link${isActive ? ' on' : ''}`}
+              >
+                {t('navAdmin')}
+              </NavLink>
             </nav>
 
             <div className="lang-switch" role="group" aria-label={t('langLabel')}>

@@ -57,6 +57,44 @@ export function getInvite(id: string): InviteRecord | null {
   return readAll()[id] ?? null;
 }
 
+export function listInvites(): InviteRecord[] {
+  return Object.values(readAll()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export function updateInvite(
+  id: string,
+  state: InviteState,
+  lang?: 'az' | 'en',
+): InviteRecord | null {
+  const map = readAll();
+  const existing = map[id];
+  if (!existing) return null;
+  const record: InviteRecord = {
+    ...existing,
+    lang: lang ?? existing.lang,
+    state,
+  };
+  map[id] = record;
+  writeAll(map);
+  return record;
+}
+
+export function deleteInvite(id: string) {
+  const map = readAll();
+  delete map[id];
+  writeAll(map);
+  clearAnswer(id);
+  try {
+    if (localStorage.getItem(LAST_ID_KEY) === id) {
+      const next = Object.keys(map)[0];
+      if (next) localStorage.setItem(LAST_ID_KEY, next);
+      else localStorage.removeItem(LAST_ID_KEY);
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
 export function getLastInviteId(): string {
   try {
     return localStorage.getItem(LAST_ID_KEY) || '';
@@ -75,5 +113,13 @@ export function getAnswer(id: string): InviteAnswer | null {
     return raw ? (JSON.parse(raw) as InviteAnswer) : null;
   } catch {
     return null;
+  }
+}
+
+export function clearAnswer(id: string) {
+  try {
+    localStorage.removeItem(answerKey(id));
+  } catch {
+    /* ignore */
   }
 }
