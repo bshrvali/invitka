@@ -44,6 +44,9 @@ export function InvitePage() {
   const [pickedDate, setPickedDate] = useState('');
   const [pickedTime, setPickedTime] = useState('');
   const [pickedOption, setPickedOption] = useState('');
+  const [pickedActivity, setPickedActivity] = useState<{ emoji: string; name: string } | null>(
+    null,
+  );
   const [customAct, setCustomAct] = useState('');
   const [secretOpen, setSecretOpen] = useState(false);
   const [albumIndex, setAlbumIndex] = useState(0);
@@ -139,6 +142,34 @@ export function InvitePage() {
       },
     });
   }, [phase, state?.yesAnim, state?.noAnim, state?.yesText, state?.noText, lang, musicId]);
+
+  const suggestedDates = useMemo(
+    () => (state?.dateMode === 'suggested' ? state.dateOptions.filter(Boolean) : []),
+    [state?.dateMode, state?.dateOptions],
+  );
+
+  const activityChoices = useMemo(
+    () => (state?.activities ?? []).filter((a) => a.name.trim()),
+    [state?.activities],
+  );
+
+  // Single choice → pre-select so the recipient can tap Continue without picking first.
+  useEffect(() => {
+    if (phase !== 'date' || !state || state.dateMode !== 'suggested') return;
+    if (suggestedDates.length !== 1) return;
+    const iso = suggestedDates[0]!;
+    const [d = '', tm = ''] = iso.split('T');
+    setPickedOption(iso);
+    setPickedDate(d);
+    setPickedTime(tm);
+  }, [phase, state, suggestedDates]);
+
+  useEffect(() => {
+    if (phase !== 'activity') return;
+    if (activityChoices.length !== 1) return;
+    setPickedActivity(activityChoices[0]!);
+    setCustomAct('');
+  }, [phase, activityChoices]);
 
   const finish = (activityName: string, activityEmoji: string, date: string, time: string) => {
     const payload: InviteAnswer = {
@@ -268,7 +299,7 @@ export function InvitePage() {
             <h1 className="invite-q">{state.dateTitle}</h1>
             {state.dateMode === 'suggested' ? (
               <div className="date-options-preview invite-options">
-                {state.dateOptions.filter(Boolean).map((iso) => {
+                {suggestedDates.map((iso) => {
                   const [d = '', tm = ''] = iso.split('T');
                   const selected = pickedOption === iso;
                   return (
@@ -330,19 +361,27 @@ export function InvitePage() {
             <h1 className="invite-q">{state.actTitle}</h1>
             {state.actSub ? <p className="invite-sub">{state.actSub}</p> : null}
             <div className="act-cards invite-acts">
-              {state.activities
-                .filter((a) => a.name.trim())
-                .map((a, i) => (
+              {activityChoices.map((a, i) => {
+                const selected =
+                  !customAct.trim() &&
+                  pickedActivity?.name === a.name &&
+                  pickedActivity?.emoji === a.emoji;
+                return (
                   <button
                     key={`${i}-${a.name}`}
                     type="button"
-                    className="act-card"
-                    onClick={() => finish(a.name, a.emoji, pickedDate, pickedTime)}
+                    className={`act-card${selected ? ' on' : ''}`}
+                    aria-pressed={selected}
+                    onClick={() => {
+                      setPickedActivity(a);
+                      setCustomAct('');
+                    }}
                   >
                     <span className="act-emoji">{a.emoji}</span>
                     <span className="act-name">{a.name}</span>
                   </button>
-                ))}
+                );
+              })}
             </div>
             {state.actAllowCustom !== false && (
               <div className="invite-custom-act">
@@ -352,19 +391,31 @@ export function InvitePage() {
                     className="input"
                     placeholder={t('actCustomPh')}
                     value={customAct}
-                    onChange={(e) => setCustomAct(e.target.value)}
+                    onChange={(e) => {
+                      setCustomAct(e.target.value);
+                      if (e.target.value.trim()) setPickedActivity(null);
+                    }}
                   />
                 </label>
-                <button
-                  type="button"
-                  className="mini-btn mini-yes"
-                  disabled={!customAct.trim()}
-                  onClick={() => finish(customAct.trim(), '✨', pickedDate, pickedTime)}
-                >
-                  {t('actCustomConfirm')}
-                </button>
               </div>
             )}
+            <div className="pv-answers">
+              <button
+                type="button"
+                className="mini-btn mini-yes"
+                disabled={!pickedActivity && !customAct.trim()}
+                onClick={() => {
+                  if (customAct.trim()) {
+                    finish(customAct.trim(), '✨', pickedDate, pickedTime);
+                    return;
+                  }
+                  if (!pickedActivity) return;
+                  finish(pickedActivity.name, pickedActivity.emoji, pickedDate, pickedTime);
+                }}
+              >
+                {t('actCustomConfirm')}
+              </button>
+            </div>
           </div>
         )}
 

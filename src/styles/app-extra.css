@@ -317,6 +317,26 @@
 }
 
 /* ---- Recipient invite experience ---- */
+.app-shell--invite .invite-page {
+  min-height: 100vh;
+  padding: 0;
+}
+.app-shell--invite .invite-stage {
+  width: min(440px, 100%);
+  min-height: 100vh;
+  border-radius: 0;
+  box-shadow: none;
+}
+@media (min-width: 480px) {
+  .app-shell--invite .invite-page {
+    padding: 24px 16px;
+  }
+  .app-shell--invite .invite-stage {
+    min-height: min(780px, calc(100vh - 48px));
+    border-radius: 36px;
+    box-shadow: var(--shadow-lg);
+  }
+}
 .invite-page {
   min-height: calc(100vh - 64px);
   display: grid;
@@ -429,6 +449,12 @@
 .invite-acts {
   width: 100%;
   margin-top: 16px;
+}
+.invite-acts .act-card.on,
+.invite-acts .act-card[aria-pressed='true'] {
+  background: #fff;
+  color: var(--ink);
+  border-color: #fff;
 }
 .invite-badge {
   margin-top: 12px;
