@@ -1,5 +1,6 @@
 import { useI18n } from '../../i18n/I18nContext';
 import { DATE_OPTIONS_MAX, type DateMode, type InviteState } from '../../lib/constants';
+import { todayISODate } from '../../lib/media';
 import { ImagePicker } from '../ImagePicker';
 
 type Props = {
@@ -10,6 +11,7 @@ type Props = {
 
 export function StepDate({ state, patch, onToast }: Props) {
   const { t } = useI18n();
+  const minDate = todayISODate();
 
   const setMode = (dateMode: DateMode) => {
     const next: Partial<InviteState> = { dateMode };
@@ -102,6 +104,7 @@ export function StepDate({ state, patch, onToast }: Props) {
                         className="input"
                         id={`dateOption-${index}`}
                         type="date"
+                        min={minDate}
                         value={date}
                         onChange={(e) => updateOption(index, 'date', e.target.value)}
                       />

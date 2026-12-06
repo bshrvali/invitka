@@ -53,6 +53,7 @@ export function AdminEditPage() {
         ...base,
         ...found.state,
         actAllowCustom: found.state.actAllowCustom ?? true,
+        actAllowMulti: found.state.actAllowMulti ?? false,
         askLocation: found.state.askLocation ?? false,
       });
       setInviteLang(found.lang);

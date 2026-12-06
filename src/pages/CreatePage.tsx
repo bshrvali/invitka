@@ -44,6 +44,7 @@ export function CreatePage() {
       ...base,
       ...draft.state,
       actAllowCustom: draft.state.actAllowCustom ?? true,
+      actAllowMulti: draft.state.actAllowMulti ?? false,
       askLocation: draft.state.askLocation ?? false,
     };
   });

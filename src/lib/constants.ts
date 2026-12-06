@@ -56,6 +56,8 @@ export interface InviteState {
   activities: Activity[];
   /** Recipient may type their own activity instead of picking a preset. */
   actAllowCustom: boolean;
+  /** Recipient may select more than one activity. */
+  actAllowMulti: boolean;
   /** Ask the recipient for browser geolocation on the first invite screen. */
   askLocation: boolean;
   finalTitle: string;
@@ -267,6 +269,7 @@ export function createInitialState(lang: Lang = 'az'): InviteState {
       { emoji: '☕', name: d.actCoffee },
     ],
     actAllowCustom: true,
+    actAllowMulti: false,
     askLocation: false,
     finalTitle: d.dFinalTitle,
     finalDesc: d.dFinalDesc,

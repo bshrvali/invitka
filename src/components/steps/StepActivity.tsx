@@ -69,6 +69,18 @@ export function StepActivity({ state, patch, onToast, status, setStatus }: Props
         </span>
       </label>
 
+      <label className="act-allow-custom">
+        <input
+          type="checkbox"
+          checked={!!state.actAllowMulti}
+          onChange={(e) => patch({ actAllowMulti: e.target.checked })}
+        />
+        <span>
+          <strong>{t('actAllowMulti')}</strong>
+          <small>{t('actAllowMultiHint')}</small>
+        </span>
+      </label>
+
       <div className="act-heading">
         <span className="lbl">{t('options')}</span>
         <span className="muted">{t('ofMax', { n: state.activities.length, max: ACT_MAX })}</span>

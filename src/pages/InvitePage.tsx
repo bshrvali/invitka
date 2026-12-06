@@ -5,7 +5,15 @@ import { VibeLayer } from '../components/VibeLayer';
 import { useI18n } from '../i18n/I18nContext';
 import { wireAnswers } from '../lib/answers';
 import { mountInviteOpening } from '../lib/inviteOpening';
-import { fillPreviewVars, pad2 } from '../lib/media';
+import {
+  fillPreviewVars,
+  formatDisplayDate,
+  formatDisplayDateTime,
+  formatDisplayTime,
+  isPastDateTime,
+  pad2,
+  todayISODate,
+} from '../lib/media';
 import { parseYouTubeId, youtubeCommand, youtubeEmbedSrc } from '../lib/youtube';
 import {
   cacheInviteLocally,
@@ -47,10 +55,11 @@ export function InvitePage() {
   const [pickedDate, setPickedDate] = useState('');
   const [pickedTime, setPickedTime] = useState('');
   const [pickedOption, setPickedOption] = useState('');
-  const [pickedActivity, setPickedActivity] = useState<{ emoji: string; name: string } | null>(
-    null,
-  );
+  const [pickedActivities, setPickedActivities] = useState<
+    { emoji: string; name: string }[]
+  >([]);
   const [customAct, setCustomAct] = useState('');
+  const [dateError, setDateError] = useState('');
   const [secretOpen, setSecretOpen] = useState(false);
   const [albumIndex, setAlbumIndex] = useState(0);
   const [ytReady, setYtReady] = useState(false);
@@ -235,31 +244,43 @@ export function InvitePage() {
     [state?.activities],
   );
 
+  const minDate = todayISODate();
+  const multiActs = !!state?.actAllowMulti;
+
   // Single choice → pre-select so the recipient can tap Continue without picking first.
   useEffect(() => {
     if (phase !== 'date' || !state || state.dateMode !== 'suggested') return;
-    if (suggestedDates.length !== 1) return;
-    const iso = suggestedDates[0]!;
+    const future = suggestedDates.filter((iso) => {
+      const [d = '', tm = ''] = iso.split('T');
+      return !isPastDateTime(d, tm || '23:59');
+    });
+    if (future.length !== 1) return;
+    const iso = future[0]!;
     const [d = '', tm = ''] = iso.split('T');
     setPickedOption(iso);
     setPickedDate(d);
     setPickedTime(tm);
+    setDateError('');
   }, [phase, state, suggestedDates]);
 
   useEffect(() => {
     if (phase !== 'activity') return;
     if (activityChoices.length !== 1) return;
-    setPickedActivity(activityChoices[0]!);
+    setPickedActivities([activityChoices[0]!]);
     setCustomAct('');
   }, [phase, activityChoices]);
 
-  const finish = (activityName: string, activityEmoji: string, date: string, time: string) => {
+  const finish = (
+    activities: { emoji: string; name: string }[],
+    date: string,
+    time: string,
+  ) => {
     const payload: InviteAnswer = {
       answeredAt: new Date().toISOString(),
       date,
       time,
-      activity: activityName,
-      activityEmoji,
+      activity: activities.map((a) => a.name).join(', '),
+      activityEmoji: activities.map((a) => a.emoji).join(''),
     };
     setAnswer(payload);
     setPhase('final');
@@ -267,21 +288,37 @@ export function InvitePage() {
   };
 
   const prettyDate = useMemo(() => {
-    if (!answer?.date && !pickedDate) return t('demoDate');
-    const raw = answer?.date || pickedDate;
-    try {
-      const d = new Date(`${raw}T12:00:00`);
-      return d.toLocaleDateString(lang === 'az' ? 'az-AZ' : 'en-US', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-      });
-    } catch {
-      return raw;
-    }
-  }, [answer, pickedDate, lang, t]);
+    if (!answer?.date && !pickedDate) return t('demoDate').replace(/[«»"]/g, '');
+    return formatDisplayDate(answer?.date || pickedDate);
+  }, [answer, pickedDate, t]);
 
-  const prettyTime = answer?.time || pickedTime || t('demoTime').replace(/[«»"]/g, '');
+  const prettyTime = useMemo(() => {
+    const raw = answer?.time || pickedTime || t('demoTime').replace(/[«»"]/g, '');
+    return formatDisplayTime(raw) || raw;
+  }, [answer, pickedTime, t]);
+
+  const prettyDateTime = useMemo(() => {
+    if (!answer?.date && !pickedDate) return '';
+    return formatDisplayDateTime(answer?.date || pickedDate, answer?.time || pickedTime);
+  }, [answer, pickedDate, pickedTime]);
+
+  const dateIsPast = !!pickedDate && isPastDateTime(pickedDate, pickedTime || '23:59');
+  const canConfirmDate =
+    state?.dateMode === 'suggested'
+      ? !!pickedOption && !dateIsPast
+      : !!pickedDate && !!pickedTime && !dateIsPast;
+
+  const toggleActivity = (a: { emoji: string; name: string }) => {
+    setCustomAct('');
+    setPickedActivities((prev) => {
+      const exists = prev.some((x) => x.name === a.name && x.emoji === a.emoji);
+      if (multiActs) {
+        if (exists) return prev.filter((x) => !(x.name === a.name && x.emoji === a.emoji));
+        return [...prev, a];
+      }
+      return exists ? [] : [a];
+    });
+  };
 
   if (phase === 'loading') return null;
 
@@ -389,19 +426,22 @@ export function InvitePage() {
               <div className="date-options-preview invite-options">
                 {suggestedDates.map((iso) => {
                   const [d = '', tm = ''] = iso.split('T');
+                  const past = isPastDateTime(d, tm || '23:59');
                   const selected = pickedOption === iso;
                   return (
                     <button
                       key={iso}
                       type="button"
-                      className={`date-option-chip${selected ? ' on' : ''}`}
+                      className={`date-option-chip${selected ? ' on' : ''}${past ? ' muted' : ''}`}
+                      disabled={past}
                       onClick={() => {
                         setPickedOption(iso);
                         setPickedDate(d);
                         setPickedTime(tm);
+                        setDateError('');
                       }}
                     >
-                      {d} {tm && `· ${tm}`}
+                      {formatDisplayDateTime(d, tm)}
                     </button>
                   );
                 })}
@@ -413,8 +453,12 @@ export function InvitePage() {
                   <input
                     className="input"
                     type="date"
+                    min={minDate}
                     value={pickedDate}
-                    onChange={(e) => setPickedDate(e.target.value)}
+                    onChange={(e) => {
+                      setPickedDate(e.target.value);
+                      setDateError('');
+                    }}
                   />
                 </label>
                 <label className="field">
@@ -423,19 +467,27 @@ export function InvitePage() {
                     className="input"
                     type="time"
                     value={pickedTime}
-                    onChange={(e) => setPickedTime(e.target.value)}
+                    onChange={(e) => {
+                      setPickedTime(e.target.value);
+                      setDateError('');
+                    }}
                   />
                 </label>
               </div>
             )}
+            {dateError ? <p className="invite-sub">{dateError}</p> : null}
             <div className="pv-answers">
               <button
                 type="button"
                 className="mini-btn mini-yes"
-                disabled={
-                  state.dateMode === 'suggested' ? !pickedOption : !pickedDate || !pickedTime
-                }
-                onClick={() => setPhase('activity')}
+                disabled={!canConfirmDate}
+                onClick={() => {
+                  if (dateIsPast) {
+                    setDateError(t('pastDateBlocked'));
+                    return;
+                  }
+                  setPhase('activity');
+                }}
               >
                 {state.dateBtn || t('confirmDate')}
               </button>
@@ -448,22 +500,19 @@ export function InvitePage() {
             {state.imageAct ? <MediaImage src={state.imageAct} /> : null}
             <h1 className="invite-q">{state.actTitle}</h1>
             {state.actSub ? <p className="invite-sub">{state.actSub}</p> : null}
+            {multiActs ? <p className="invite-sub muted">{t('actMultiHint')}</p> : null}
             <div className="act-cards invite-acts">
               {activityChoices.map((a, i) => {
-                const selected =
-                  !customAct.trim() &&
-                  pickedActivity?.name === a.name &&
-                  pickedActivity?.emoji === a.emoji;
+                const selected = pickedActivities.some(
+                  (x) => x.name === a.name && x.emoji === a.emoji,
+                );
                 return (
                   <button
                     key={`${i}-${a.name}`}
                     type="button"
                     className={`act-card${selected ? ' on' : ''}`}
                     aria-pressed={selected}
-                    onClick={() => {
-                      setPickedActivity(a);
-                      setCustomAct('');
-                    }}
+                    onClick={() => toggleActivity(a)}
                   >
                     <span className="act-emoji">{a.emoji}</span>
                     <span className="act-name">{a.name}</span>
@@ -481,7 +530,7 @@ export function InvitePage() {
                     value={customAct}
                     onChange={(e) => {
                       setCustomAct(e.target.value);
-                      if (e.target.value.trim()) setPickedActivity(null);
+                      if (!multiActs && e.target.value.trim()) setPickedActivities([]);
                     }}
                   />
                 </label>
@@ -491,14 +540,22 @@ export function InvitePage() {
               <button
                 type="button"
                 className="mini-btn mini-yes"
-                disabled={!pickedActivity && !customAct.trim()}
+                disabled={
+                  multiActs
+                    ? pickedActivities.length === 0 && !customAct.trim()
+                    : pickedActivities.length === 0 && !customAct.trim()
+                }
                 onClick={() => {
+                  const chosen = [...pickedActivities];
                   if (customAct.trim()) {
-                    finish(customAct.trim(), '✨', pickedDate, pickedTime);
-                    return;
+                    if (multiActs) chosen.push({ emoji: '✨', name: customAct.trim() });
+                    else {
+                      finish([{ emoji: '✨', name: customAct.trim() }], pickedDate, pickedTime);
+                      return;
+                    }
                   }
-                  if (!pickedActivity) return;
-                  finish(pickedActivity.name, pickedActivity.emoji, pickedDate, pickedTime);
+                  if (!chosen.length) return;
+                  finish(chosen, pickedDate, pickedTime);
                 }}
               >
                 {t('actCustomConfirm')}
@@ -514,7 +571,8 @@ export function InvitePage() {
             <p className="invite-sub">{finalText}</p>
             {answer && (
               <p className="invite-badge">
-                {answer.activityEmoji} {answer.activity} · {prettyDate} · {prettyTime}
+                {answer.activityEmoji} {answer.activity}
+                {prettyDateTime ? ` · ${prettyDateTime}` : ` · ${prettyDate} · ${prettyTime}`}
               </p>
             )}
 

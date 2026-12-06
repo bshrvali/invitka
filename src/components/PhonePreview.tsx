@@ -3,7 +3,7 @@ import { useI18n } from '../i18n/I18nContext';
 import type { InviteState } from '../lib/constants';
 import { wireAnswers } from '../lib/answers';
 import { mountInviteOpening } from '../lib/inviteOpening';
-import { fillPreviewVars, localParts, pad2 } from '../lib/media';
+import { fillPreviewVars, formatDisplayDateTime, localParts, pad2 } from '../lib/media';
 import { MediaImage } from './MediaImage';
 import { VibeLayer } from './VibeLayer';
 
@@ -239,7 +239,7 @@ export function PhonePreview({
                             const [d = '', tm = ''] = iso.split('T');
                             return (
                               <button key={i} type="button" className="date-option-chip">
-                                {d || '—'} {tm && `· ${tm}`}
+                                {d ? formatDisplayDateTime(d, tm) : '—'}
                               </button>
                             );
                           })}

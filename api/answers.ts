@@ -58,8 +58,8 @@ async function writeAnswer(record: AnswerRecord) {
 function sanitizeAnswer(body: Record<string, unknown>, inviteId: string): AnswerRecord | null {
   const date = String(body.date ?? '').trim().slice(0, 32);
   const time = String(body.time ?? '').trim().slice(0, 16);
-  const activity = String(body.activity ?? '').trim().slice(0, 120);
-  const activityEmoji = String(body.activityEmoji ?? '').trim().slice(0, 16);
+  const activity = String(body.activity ?? '').trim().slice(0, 400);
+  const activityEmoji = String(body.activityEmoji ?? '').trim().slice(0, 64);
   if (!date && !time && !activity) return null;
   return {
     inviteId,

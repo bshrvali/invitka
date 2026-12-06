@@ -67,3 +67,44 @@ export function localParts(iso: string): { date: string; time: string } {
     time: `${pad2(d.getHours())}:${pad2(d.getMinutes())}`,
   };
 }
+
+/** Local calendar day as YYYY-MM-DD (for `<input type="date" min>`). */
+export function todayISODate(now = new Date()): string {
+  return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+}
+
+/** YYYY-MM-DD → DD.MM.YYYY */
+export function formatDisplayDate(isoDate: string): string {
+  const raw = (isoDate || '').trim();
+  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[3]}.${m[2]}.${m[1]}`;
+  const dotted = raw.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  if (dotted) return raw;
+  return raw;
+}
+
+/** Normalize to HH:MM */
+export function formatDisplayTime(time: string): string {
+  const raw = (time || '').trim();
+  const m = raw.match(/^(\d{1,2}):(\d{2})/);
+  if (m) return `${pad2(Number(m[1]))}:${m[2]}`;
+  return raw;
+}
+
+/** Combined DD.MM.YYYY HH:MM */
+export function formatDisplayDateTime(date: string, time: string): string {
+  const d = formatDisplayDate(date);
+  const tm = formatDisplayTime(time);
+  if (d && tm) return `${d} ${tm}`;
+  return d || tm;
+}
+
+/** True when the chosen local date/time is already in the past. */
+export function isPastDateTime(date: string, time = '23:59', now = Date.now()): boolean {
+  const d = (date || '').trim();
+  if (!d) return true;
+  const tm = formatDisplayTime(time || '23:59') || '23:59';
+  const stamp = Date.parse(`${d}T${tm}:00`);
+  if (!Number.isFinite(stamp)) return true;
+  return stamp < now;
+}

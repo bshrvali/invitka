@@ -11,6 +11,7 @@ import {
   listInvites,
   type InviteAnswer,
 } from '../lib/storage';
+import { formatDisplayDateTime } from '../lib/media';
 import {
   deleteInviteVisit,
   fetchInviteVisits,
@@ -355,12 +356,10 @@ export function AdminPage() {
 
                 {answer ? (
                   <p className="admin-answer muted">
-                    {t('adminAnswerDetail', {
-                      emoji: answer.activityEmoji,
-                      activity: answer.activity,
-                      date: answer.date,
-                      time: answer.time,
-                    })}
+                    {`${answer.activityEmoji} ${answer.activity} · ${formatDisplayDateTime(
+                      answer.date,
+                      answer.time,
+                    )}`}
                   </p>
                 ) : null}
 
