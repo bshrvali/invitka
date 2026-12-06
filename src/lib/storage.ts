@@ -39,6 +39,60 @@ export function uid(): string {
   return Math.random().toString(36).slice(2, 10);
 }
 
+function cacheInvite(record: InviteRecord) {
+  const map = readAll();
+  map[record.id] = record;
+  writeAll(map);
+  try {
+    localStorage.setItem(LAST_ID_KEY, record.id);
+  } catch {
+    /* ignore */
+  }
+}
+
+async function pushRemoteInvite(record: InviteRecord): Promise<void> {
+  const res = await fetch('/api/invites', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ invite: record }),
+  });
+  if (!res.ok) {
+    throw new Error(`invite_save_${res.status}`);
+  }
+}
+
+export async function fetchRemoteInvite(id: string): Promise<InviteRecord | null> {
+  if (!id) return null;
+  try {
+    const res = await fetch(`/api/invites?id=${encodeURIComponent(id)}`);
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`invite_fetch_${res.status}`);
+    const data = (await res.json()) as { invite?: InviteRecord };
+    if (!data.invite?.id || !data.invite.state) return null;
+    return data.invite;
+  } catch {
+    return null;
+  }
+}
+
+/** Save locally and publish to the server so other browsers can open the link. */
+export async function publishInvite(
+  state: InviteState,
+  lang: 'az' | 'en',
+  id = uid(),
+): Promise<InviteRecord> {
+  const record: InviteRecord = {
+    id,
+    createdAt: new Date().toISOString(),
+    lang,
+    state,
+  };
+  cacheInvite(record);
+  await pushRemoteInvite(record);
+  return record;
+}
+
+/** @deprecated prefer publishInvite — kept for sync helpers */
 export function saveInvite(state: InviteState, lang: 'az' | 'en', id = uid()): InviteRecord {
   const record: InviteRecord = {
     id,
@@ -46,10 +100,8 @@ export function saveInvite(state: InviteState, lang: 'az' | 'en', id = uid()): I
     lang,
     state,
   };
-  const map = readAll();
-  map[id] = record;
-  writeAll(map);
-  localStorage.setItem(LAST_ID_KEY, id);
+  cacheInvite(record);
+  void pushRemoteInvite(record).catch(() => undefined);
   return record;
 }
 
@@ -61,11 +113,11 @@ export function listInvites(): InviteRecord[] {
   return Object.values(readAll()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-export function updateInvite(
+export async function updateInvite(
   id: string,
   state: InviteState,
   lang?: 'az' | 'en',
-): InviteRecord | null {
+): Promise<InviteRecord | null> {
   const map = readAll();
   const existing = map[id];
   if (!existing) return null;
@@ -76,10 +128,11 @@ export function updateInvite(
   };
   map[id] = record;
   writeAll(map);
+  await pushRemoteInvite(record);
   return record;
 }
 
-export function deleteInvite(id: string) {
+export async function deleteInvite(id: string) {
   const map = readAll();
   delete map[id];
   writeAll(map);
@@ -93,13 +146,21 @@ export function deleteInvite(id: string) {
   } catch {
     /* ignore */
   }
+  try {
+    await fetch(`/api/invites?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { 'X-Admin-Secret': 'abracadabra' },
+    });
+  } catch {
+    /* ignore remote failures */
+  }
 }
 
-export function duplicateInvite(id: string): InviteRecord | null {
+export async function duplicateInvite(id: string): Promise<InviteRecord | null> {
   const existing = getInvite(id);
   if (!existing) return null;
   const clone = JSON.parse(JSON.stringify(existing.state)) as InviteState;
-  return saveInvite(clone, existing.lang);
+  return publishInvite(clone, existing.lang);
 }
 
 export function getLastInviteId(): string {
@@ -129,4 +190,10 @@ export function clearAnswer(id: string) {
   } catch {
     /* ignore */
   }
+}
+
+export function cacheInviteLocally(record: InviteRecord) {
+  const map = readAll();
+  map[record.id] = record;
+  writeAll(map);
 }

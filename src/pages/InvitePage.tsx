@@ -8,6 +8,8 @@ import { mountInviteOpening } from '../lib/inviteOpening';
 import { fillPreviewVars, pad2 } from '../lib/media';
 import { parseYouTubeId, youtubeCommand, youtubeEmbedSrc } from '../lib/youtube';
 import {
+  cacheInviteLocally,
+  fetchRemoteInvite,
   getAnswer,
   getInvite,
   saveAnswer,
@@ -68,32 +70,53 @@ export function InvitePage() {
     !!musicId && (phase === 'ask' || phase === 'confirm' || phase === 'date' || phase === 'activity' || phase === 'final');
 
   useEffect(() => {
+    let cancelled = false;
     trackedYes.current = false;
-    const found = getInvite(id);
-    if (!found) {
-      setPhase('missing');
-      return;
-    }
-    setRecord(found);
-    setLang(found.lang);
-    const existing = getAnswer(id);
-    if (existing) {
-      setAnswer(existing);
-      setPhase('final');
-      return;
-    }
-    const s = found.state;
-    if (s.opening === 'scheduled') {
-      const stamp = Date.parse(s.openAt);
-      if (Number.isFinite(stamp) && stamp > Date.now()) {
-        setPhase('locked');
+    setPhase('loading');
+    setRecord(null);
+    setYtReady(false);
+
+    const applyInvite = (found: InviteRecord) => {
+      setRecord(found);
+      setLang(found.lang);
+      const existing = getAnswer(id);
+      if (existing) {
+        setAnswer(existing);
+        setPhase('final');
         return;
       }
-      setPhase('ask');
-      return;
-    }
-    if (s.opening !== 'none') setPhase('opening');
-    else setPhase('ask');
+      setAnswer(null);
+      const s = found.state;
+      if (s.opening === 'scheduled') {
+        const stamp = Date.parse(s.openAt);
+        if (Number.isFinite(stamp) && stamp > Date.now()) {
+          setPhase('locked');
+          return;
+        }
+        setPhase('ask');
+        return;
+      }
+      if (s.opening !== 'none') setPhase('opening');
+      else setPhase('ask');
+    };
+
+    void (async () => {
+      let found = getInvite(id);
+      if (!found) {
+        found = await fetchRemoteInvite(id);
+        if (found) cacheInviteLocally(found);
+      }
+      if (cancelled) return;
+      if (!found) {
+        setPhase('missing');
+        return;
+      }
+      applyInvite(found);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [id, setLang]);
 
   useEffect(() => {
@@ -159,8 +182,13 @@ export function InvitePage() {
       noAnim: state.noAnim,
       lang,
       onYes: () => {
-        // Unmute preloaded player (Yes is a user gesture; async mount alone is blocked).
-        if (musicId) {
+        // Reload unmuted inside the click gesture — browsers allow autoplay with sound then.
+        if (musicId && ytRef.current) {
+          ytRef.current.src = youtubeEmbedSrc(musicId, {
+            autoplay: true,
+            mute: false,
+            origin: window.location.origin,
+          });
           youtubeCommand(ytRef.current, 'unMute');
           youtubeCommand(ytRef.current, 'playVideo');
           setYtReady(true);
@@ -289,7 +317,8 @@ export function InvitePage() {
             mute: true,
             origin: typeof window !== 'undefined' ? window.location.origin : undefined,
           })}
-          allow="autoplay; encrypted-media"
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
         />
       ) : null}
 

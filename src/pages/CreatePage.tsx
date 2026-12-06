@@ -10,7 +10,7 @@ import { StepFinal } from '../components/steps/StepFinal';
 import { StepInvite } from '../components/steps/StepInvite';
 import { useI18n } from '../i18n/I18nContext';
 import { createInitialState, type InviteState } from '../lib/constants';
-import { saveInvite } from '../lib/storage';
+import { publishInvite } from '../lib/storage';
 
 const CONSENT_KEY = 'ik_consent';
 const DRAFT_KEY = 'ik_draft:new';
@@ -117,7 +117,7 @@ export function CreatePage() {
     goStep(step + 1);
   };
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!state.question.trim()) {
       goStep(0);
@@ -132,7 +132,7 @@ export function CreatePage() {
     setSubmitting(true);
     try {
       localStorage.removeItem(DRAFT_KEY);
-      const record = saveInvite(state, lang);
+      const record = await publishInvite(state, lang);
       setCreatedId(record.id);
       showToast(t('createdOk'));
     } catch {

@@ -10,7 +10,12 @@ import { StepFinal } from '../components/steps/StepFinal';
 import { StepInvite } from '../components/steps/StepInvite';
 import { useI18n } from '../i18n/I18nContext';
 import { createInitialState, type InviteState } from '../lib/constants';
-import { getInvite, updateInvite } from '../lib/storage';
+import {
+  cacheInviteLocally,
+  fetchRemoteInvite,
+  getInvite,
+  updateInvite,
+} from '../lib/storage';
 
 const STEPS = 5;
 
@@ -31,19 +36,30 @@ export function AdminEditPage() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const found = getInvite(id);
-    if (!found) {
-      setMissing(true);
-      return;
-    }
-    const base = createInitialState(found.lang);
-    setState({
-      ...base,
-      ...found.state,
-      actAllowCustom: found.state.actAllowCustom ?? true,
-      askLocation: found.state.askLocation ?? false,
-    });
-    setInviteLang(found.lang);
+    let cancelled = false;
+    void (async () => {
+      let found = getInvite(id);
+      if (!found) {
+        found = await fetchRemoteInvite(id);
+        if (found) cacheInviteLocally(found);
+      }
+      if (cancelled) return;
+      if (!found) {
+        setMissing(true);
+        return;
+      }
+      const base = createInitialState(found.lang);
+      setState({
+        ...base,
+        ...found.state,
+        actAllowCustom: found.state.actAllowCustom ?? true,
+        askLocation: found.state.askLocation ?? false,
+      });
+      setInviteLang(found.lang);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
   useEffect(() => {
@@ -96,7 +112,7 @@ export function AdminEditPage() {
     goStep(step + 1);
   };
 
-  const onSave = (e: React.FormEvent) => {
+  const onSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!state) return;
     if (!state.question.trim()) {
@@ -111,7 +127,7 @@ export function AdminEditPage() {
     }
     setSaving(true);
     try {
-      const updated = updateInvite(id, state, inviteLang);
+      const updated = await updateInvite(id, state, inviteLang);
       if (!updated) {
         showToast(t('adminMissing'));
         return;

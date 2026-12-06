@@ -36,7 +36,8 @@ export function youtubeEmbedSrc(
   if (opts.autoplay) params.set('autoplay', '1');
   if (opts.mute) params.set('mute', '1');
   if (opts.origin) params.set('origin', opts.origin);
-  return `https://www.youtube.com/embed/${id}?${params.toString()}`;
+  // nocookie embed is more reliable for background/autoplay music players
+  return `https://www.youtube-nocookie.com/embed/${id}?${params.toString()}`;
 }
 
 /** YouTube IFrame API command helper (requires enablejsapi=1). */

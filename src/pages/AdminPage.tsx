@@ -237,19 +237,23 @@ export function AdminPage() {
 
   const onDelete = (id: string) => {
     if (!window.confirm(t('adminDeleteConfirm'))) return;
-    deleteInvite(id);
-    setVersion((v) => v + 1);
-    setToast(t('adminDeleteOk'));
+    void (async () => {
+      await deleteInvite(id);
+      setVersion((v) => v + 1);
+      setToast(t('adminDeleteOk'));
+    })();
   };
 
   const onDuplicate = (id: string) => {
-    const copy = duplicateInvite(id);
-    if (!copy) {
-      setToast(t('adminMissing'));
-      return;
-    }
-    setVersion((v) => v + 1);
-    setToast(t('adminDuplicateOk'));
+    void (async () => {
+      const copy = await duplicateInvite(id);
+      if (!copy) {
+        setToast(t('adminMissing'));
+        return;
+      }
+      setVersion((v) => v + 1);
+      setToast(t('adminDuplicateOk'));
+    })();
   };
 
   const onDeleteVisit = async (visitId: string) => {
