@@ -4,11 +4,12 @@ import { AdminGate } from '../components/AdminGate';
 import { Toast } from '../components/Toast';
 import { useI18n } from '../i18n/I18nContext';
 import {
-  clearAnswer,
+  clearAnswerRemote,
   deleteInvite,
   duplicateInvite,
-  getAnswer,
+  fetchRemoteAnswer,
   listInvites,
+  type InviteAnswer,
 } from '../lib/storage';
 import {
   deleteInviteVisit,
@@ -165,15 +166,38 @@ export function AdminPage() {
   const [visits, setVisits] = useState<VisitRecord[]>([]);
   const [infoLoading, setInfoLoading] = useState(false);
   const [infoError, setInfoError] = useState('');
+  const [answers, setAnswers] = useState<Record<string, InviteAnswer | null>>({});
+  const [answersLoading, setAnswersLoading] = useState(true);
+
+  const invites = useMemo(() => listInvites(), [version]);
 
   const rows = useMemo(
     () =>
-      listInvites().map((record) => ({
+      invites.map((record) => ({
         record,
-        answer: getAnswer(record.id),
+        answer: answers[record.id] ?? null,
       })),
-    [version],
+    [invites, answers],
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    setAnswersLoading(true);
+    void (async () => {
+      const entries = await Promise.all(
+        invites.map(async (record) => {
+          const answer = await fetchRemoteAnswer(record.id);
+          return [record.id, answer] as const;
+        }),
+      );
+      if (cancelled) return;
+      setAnswers(Object.fromEntries(entries));
+      setAnswersLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [invites]);
 
   useEffect(() => {
     if (!toast) return;
@@ -230,9 +254,12 @@ export function AdminPage() {
 
   const onReset = (id: string) => {
     if (!window.confirm(t('adminResetConfirm'))) return;
-    clearAnswer(id);
-    setVersion((v) => v + 1);
-    setToast(t('adminResetOk'));
+    void (async () => {
+      await clearAnswerRemote(id);
+      setAnswers((prev) => ({ ...prev, [id]: null }));
+      setVersion((v) => v + 1);
+      setToast(t('adminResetOk'));
+    })();
   };
 
   const onDelete = (id: string) => {
@@ -295,6 +322,10 @@ export function AdminPage() {
           <h1>{t('adminTitle')}</h1>
           <p className="muted">{t('adminLead')}</p>
         </header>
+
+        {answersLoading && rows.length > 0 ? (
+          <p className="muted">{t('adminInfoLoading')}</p>
+        ) : null}
 
         {rows.length === 0 ? (
           <div className="card panel admin-empty">

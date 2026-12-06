@@ -12,7 +12,8 @@ export const az = {
 
   // admin
   adminTitle: 'Admin — dəvətlər',
-  adminLead: 'Bu brauzerdə saxlanan dəvətləri redaktə edin, cavabı sıfırlayın və ya silin.',
+  adminLead:
+    'Dəvətləri redaktə edin. Alıcı tarix/vaxt/aktivite seçəndə cavab burada görünür.',
   adminEmpty: 'Hələ dəvət yoxdur.',
   adminEmptyLead: 'Əvvəlcə yeni dəvət yaradın — burada görünəcək.',
   adminCreated: 'Yaradılıb',

@@ -12,7 +12,7 @@ import {
   fetchRemoteInvite,
   getAnswer,
   getInvite,
-  saveAnswer,
+  publishAnswer,
   type InviteAnswer,
   type InviteRecord,
 } from '../lib/storage';
@@ -261,9 +261,9 @@ export function InvitePage() {
       activity: activityName,
       activityEmoji,
     };
-    saveAnswer(id, payload);
     setAnswer(payload);
     setPhase('final');
+    void publishAnswer(id, payload).catch(() => undefined);
   };
 
   const prettyDate = useMemo(() => {

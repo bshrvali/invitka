@@ -13,7 +13,8 @@ export const en: { [K in keyof typeof az]: string } = {
   langLabel: 'Language',
 
   adminTitle: 'Admin — invites',
-  adminLead: 'Edit, reset answers, or delete invites stored in this browser.',
+  adminLead:
+    'Edit invites here. When the recipient picks a date, time and activity, their answer shows up on this list.',
   adminEmpty: 'No invites yet.',
   adminEmptyLead: 'Create an invite first — it will show up here.',
   adminCreated: 'Created',

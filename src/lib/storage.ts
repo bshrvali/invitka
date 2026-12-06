@@ -171,8 +171,22 @@ export function getLastInviteId(): string {
   }
 }
 
+const ADMIN_SECRET = 'abracadabra';
+
 export function saveAnswer(id: string, answer: InviteAnswer) {
   localStorage.setItem(answerKey(id), JSON.stringify(answer));
+}
+
+/** Save locally and publish so the invite creator can see the choice in /admin. */
+export async function publishAnswer(id: string, answer: InviteAnswer): Promise<void> {
+  saveAnswer(id, answer);
+  const res = await fetch('/api/answers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ inviteId: id, ...answer }),
+    keepalive: true,
+  });
+  if (!res.ok) throw new Error(`answer_save_${res.status}`);
 }
 
 export function getAnswer(id: string): InviteAnswer | null {
@@ -184,9 +198,47 @@ export function getAnswer(id: string): InviteAnswer | null {
   }
 }
 
+/** Fetch the recipient's answer (admin). Falls back to local cache. */
+export async function fetchRemoteAnswer(id: string): Promise<InviteAnswer | null> {
+  if (!id) return null;
+  try {
+    const res = await fetch(`/api/answers?id=${encodeURIComponent(id)}`, {
+      headers: { 'X-Admin-Secret': ADMIN_SECRET },
+    });
+    if (!res.ok) return getAnswer(id);
+    const data = (await res.json()) as {
+      answer?: (InviteAnswer & { inviteId?: string }) | null;
+    };
+    if (!data.answer) return null;
+    const answer: InviteAnswer = {
+      answeredAt: data.answer.answeredAt,
+      date: data.answer.date,
+      time: data.answer.time,
+      activity: data.answer.activity,
+      activityEmoji: data.answer.activityEmoji,
+    };
+    saveAnswer(id, answer);
+    return answer;
+  } catch {
+    return getAnswer(id);
+  }
+}
+
 export function clearAnswer(id: string) {
   try {
     localStorage.removeItem(answerKey(id));
+  } catch {
+    /* ignore */
+  }
+}
+
+export async function clearAnswerRemote(id: string): Promise<void> {
+  clearAnswer(id);
+  try {
+    await fetch(`/api/answers?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { 'X-Admin-Secret': ADMIN_SECRET },
+    });
   } catch {
     /* ignore */
   }
