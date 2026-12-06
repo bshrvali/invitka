@@ -99,6 +99,15 @@ export function formatDisplayDateTime(date: string, time: string): string {
   return d || tm;
 }
 
+/** ISO / Date → DD.MM.YYYY HH:MM (local). */
+export function formatIsoDateTime(iso: string): string {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return iso || '';
+  return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()} ${pad2(
+    d.getHours(),
+  )}:${pad2(d.getMinutes())}`;
+}
+
 /** True when the chosen local date/time is already in the past. */
 export function isPastDateTime(date: string, time = '23:59', now = Date.now()): boolean {
   const d = (date || '').trim();

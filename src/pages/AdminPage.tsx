@@ -11,7 +11,7 @@ import {
   listInvites,
   type InviteAnswer,
 } from '../lib/storage';
-import { formatDisplayDateTime } from '../lib/media';
+import { formatDisplayDateTime, formatIsoDateTime } from '../lib/media';
 import {
   deleteInviteVisit,
   fetchInviteVisits,
@@ -159,7 +159,7 @@ function IconDelete() {
 }
 
 export function AdminPage() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [version, setVersion] = useState(0);
   const [toast, setToast] = useState('');
@@ -227,21 +227,7 @@ export function AdminPage() {
     };
   }, [infoId, t]);
 
-  const locale = lang === 'az' ? 'az-AZ' : 'en-US';
-
-  const formatCreated = (iso: string) => {
-    try {
-      return new Date(iso).toLocaleString(locale, {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return iso;
-    }
-  };
+  const formatCreated = (iso: string) => formatIsoDateTime(iso);
 
   const onCopy = async (id: string) => {
     const url = inviteUrl(id);
