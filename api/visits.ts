@@ -31,7 +31,7 @@ export type VisitRecord = {
 
 function cors(res: VercelResponse) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Admin-Secret');
 }
 
@@ -187,6 +187,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     const visits = await readVisits(inviteId);
     res.status(200).json({ visits });
+    return;
+  }
+
+  if (req.method === 'DELETE') {
+    if (!isAuthed(req)) {
+      res.status(401).json({ error: 'unauthorized' });
+      return;
+    }
+    const inviteId = String(req.query.id || '').trim();
+    const visitId = String(req.query.visitId || '').trim();
+    if (!/^[a-zA-Z0-9_-]{4,64}$/.test(inviteId) || !visitId) {
+      res.status(400).json({ error: 'invalid id' });
+      return;
+    }
+    const visits = await readVisits(inviteId);
+    const next = visits.filter((v) => v.id !== visitId);
+    await writeVisits(inviteId, next);
+    res.status(200).json({ visits: next });
     return;
   }
 

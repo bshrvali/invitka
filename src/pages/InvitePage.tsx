@@ -6,7 +6,7 @@ import { useI18n } from '../i18n/I18nContext';
 import { wireAnswers } from '../lib/answers';
 import { mountInviteOpening } from '../lib/inviteOpening';
 import { fillPreviewVars, pad2 } from '../lib/media';
-import { parseYouTubeId, youtubeEmbedSrc } from '../lib/youtube';
+import { parseYouTubeId, youtubeCommand, youtubeEmbedSrc } from '../lib/youtube';
 import {
   getAnswer,
   getInvite,
@@ -51,7 +51,7 @@ export function InvitePage() {
   const [customAct, setCustomAct] = useState('');
   const [secretOpen, setSecretOpen] = useState(false);
   const [albumIndex, setAlbumIndex] = useState(0);
-  const [ytPlaying, setYtPlaying] = useState(false);
+  const [ytReady, setYtReady] = useState(false);
   const [remain, setRemain] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
   const stageRef = useRef<HTMLDivElement>(null);
@@ -59,15 +59,19 @@ export function InvitePage() {
   const zoneRef = useRef<HTMLDivElement>(null);
   const yesRef = useRef<HTMLButtonElement>(null);
   const noRef = useRef<HTMLButtonElement>(null);
+  const ytRef = useRef<HTMLIFrameElement>(null);
+  const trackedYes = useRef(false);
 
   const state = record?.state;
   const musicId = state?.music ? parseYouTubeId(state.music) : '';
+  const musicActive =
+    !!musicId && (phase === 'ask' || phase === 'confirm' || phase === 'date' || phase === 'activity' || phase === 'final');
 
   useEffect(() => {
+    trackedYes.current = false;
     const found = getInvite(id);
     if (!found) {
       setPhase('missing');
-      void trackInviteVisit(id);
       return;
     }
     setRecord(found);
@@ -76,33 +80,20 @@ export function InvitePage() {
     if (existing) {
       setAnswer(existing);
       setPhase('final');
-    } else {
-      const s = found.state;
-      if (s.opening === 'scheduled') {
-        const stamp = Date.parse(s.openAt);
-        if (Number.isFinite(stamp) && stamp > Date.now()) {
-          setPhase('locked');
-        } else {
-          setPhase('ask');
-        }
-      } else if (s.opening !== 'none') {
-        setPhase('opening');
-      } else {
-        setPhase('ask');
-      }
+      return;
     }
-
-    let cancelled = false;
-    (async () => {
-      const location = found.state.askLocation
-        ? await requestBrowserLocation()
-        : { lat: null, lng: null, accuracy: null, locationStatus: 'skipped' as const };
-      if (!cancelled) await trackInviteVisit(id, location);
-    })();
-
-    return () => {
-      cancelled = true;
-    };
+    const s = found.state;
+    if (s.opening === 'scheduled') {
+      const stamp = Date.parse(s.openAt);
+      if (Number.isFinite(stamp) && stamp > Date.now()) {
+        setPhase('locked');
+        return;
+      }
+      setPhase('ask');
+      return;
+    }
+    if (s.opening !== 'none') setPhase('opening');
+    else setPhase('ask');
   }, [id, setLang]);
 
   useEffect(() => {
@@ -141,6 +132,22 @@ export function InvitePage() {
     });
   }, [phase, state, t]);
 
+  // Keep retrying unmute/play briefly after Yes — iframe may still be loading.
+  useEffect(() => {
+    if (!ytReady || !musicId) return;
+    const tick = () => {
+      youtubeCommand(ytRef.current, 'unMute');
+      youtubeCommand(ytRef.current, 'playVideo');
+    };
+    tick();
+    const timer = window.setInterval(tick, 500);
+    const stop = window.setTimeout(() => window.clearInterval(timer), 4000);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(stop);
+    };
+  }, [ytReady, musicId]);
+
   useEffect(() => {
     if (phase !== 'ask' || !state) return;
     return wireAnswers({
@@ -152,11 +159,43 @@ export function InvitePage() {
       noAnim: state.noAnim,
       lang,
       onYes: () => {
-        if (musicId) setYtPlaying(true);
+        // Unmute preloaded player (Yes is a user gesture; async mount alone is blocked).
+        if (musicId) {
+          youtubeCommand(ytRef.current, 'unMute');
+          youtubeCommand(ytRef.current, 'playVideo');
+          setYtReady(true);
+        }
         setPhase('confirm');
+
+        // Count as a real open only after Yes; ask for location in the same gesture chain.
+        if (!trackedYes.current) {
+          trackedYes.current = true;
+          void (async () => {
+            const location = state.askLocation
+              ? await requestBrowserLocation()
+              : {
+                  lat: null,
+                  lng: null,
+                  accuracy: null,
+                  locationStatus: 'skipped' as const,
+                };
+            await trackInviteVisit(id, location);
+          })();
+        }
       },
     });
-  }, [phase, state?.yesAnim, state?.noAnim, state?.yesText, state?.noText, lang, musicId]);
+  }, [
+    phase,
+    state,
+    state?.yesAnim,
+    state?.noAnim,
+    state?.yesText,
+    state?.noText,
+    state?.askLocation,
+    lang,
+    musicId,
+    id,
+  ]);
 
   const suggestedDates = useMemo(
     () => (state?.dateMode === 'suggested' ? state.dateOptions.filter(Boolean) : []),
@@ -240,11 +279,16 @@ export function InvitePage() {
 
   return (
     <main className="invite-page">
-      {ytPlaying && musicId ? (
+      {musicActive ? (
         <iframe
-          className="yt-bg-player"
+          ref={ytRef}
+          className={`yt-bg-player${ytReady ? ' on' : ''}`}
           title="music"
-          src={youtubeEmbedSrc(musicId, true)}
+          src={youtubeEmbedSrc(musicId, {
+            autoplay: true,
+            mute: true,
+            origin: typeof window !== 'undefined' ? window.location.origin : undefined,
+          })}
           allow="autoplay; encrypted-media"
         />
       ) : null}

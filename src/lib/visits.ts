@@ -155,6 +155,24 @@ export async function fetchInviteVisits(inviteId: string): Promise<VisitRecord[]
   return Array.isArray(data.visits) ? data.visits : [];
 }
 
+export async function deleteInviteVisit(
+  inviteId: string,
+  visitId: string,
+): Promise<VisitRecord[]> {
+  const res = await fetch(
+    `/api/visits?id=${encodeURIComponent(inviteId)}&visitId=${encodeURIComponent(visitId)}`,
+    {
+      method: 'DELETE',
+      headers: { 'X-Admin-Secret': ADMIN_SECRET },
+    },
+  );
+  if (!res.ok) {
+    throw new Error(`visits_delete_${res.status}`);
+  }
+  const data = (await res.json()) as { visits?: VisitRecord[] };
+  return Array.isArray(data.visits) ? data.visits : [];
+}
+
 export function mapsUrl(lat: number, lng: number) {
   return `https://maps.google.com/?q=${lat},${lng}`;
 }

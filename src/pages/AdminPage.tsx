@@ -10,7 +10,12 @@ import {
   getAnswer,
   listInvites,
 } from '../lib/storage';
-import { fetchInviteVisits, mapsUrl, type VisitRecord } from '../lib/visits';
+import {
+  deleteInviteVisit,
+  fetchInviteVisits,
+  mapsUrl,
+  type VisitRecord,
+} from '../lib/visits';
 
 function inviteUrl(id: string) {
   return `${window.location.origin}/i/${id}`;
@@ -247,6 +252,18 @@ export function AdminPage() {
     setToast(t('adminDuplicateOk'));
   };
 
+  const onDeleteVisit = async (visitId: string) => {
+    if (!infoId) return;
+    if (!window.confirm(t('adminInfoDeleteConfirm'))) return;
+    try {
+      const next = await deleteInviteVisit(infoId, visitId);
+      setVisits(next);
+      setToast(t('adminInfoDeleteOk'));
+    } catch {
+      setToast(t('adminInfoDeleteFail'));
+    }
+  };
+
   const deviceLabel = (v: VisitRecord) => {
     const type = v.deviceType === 'mobile' ? '📱' : v.deviceType === 'tablet' ? '📲' : '💻';
     return `${type} ${v.os} · ${v.browser}`;
@@ -414,7 +431,18 @@ export function AdminPage() {
                     <li key={v.id} className="admin-visit">
                       <div className="admin-visit-top">
                         <strong>{deviceLabel(v)}</strong>
-                        <span className="muted">{formatCreated(v.at)}</span>
+                        <div className="admin-visit-top-actions">
+                          <span className="muted">{formatCreated(v.at)}</span>
+                          <button
+                            type="button"
+                            className="admin-icon-btn admin-danger admin-visit-delete"
+                            title={t('adminInfoDelete')}
+                            aria-label={t('adminInfoDelete')}
+                            onClick={() => void onDeleteVisit(v.id)}
+                          >
+                            <IconDelete />
+                          </button>
+                        </div>
                       </div>
                       <dl className="admin-visit-grid">
                         <div>
@@ -425,7 +453,9 @@ export function AdminPage() {
                           <dt>{t('adminInfoLocation')}</dt>
                           <dd>
                             {locationLabel(v)}
-                            {v.locationStatus === 'granted' && v.lat != null && v.lng != null ? (
+                            {(v.locationStatus ?? 'skipped') === 'granted' &&
+                            v.lat != null &&
+                            v.lng != null ? (
                               <>
                                 {' '}
                                 <a

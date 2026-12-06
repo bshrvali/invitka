@@ -223,7 +223,12 @@ export const az = {
   varTime: 'Vaxt',
   varActivity: 'Aktivite',
   askLocation: 'Brauzerdən location istə',
-  askLocationHint: 'Aktivdirsə alıcı birinci ekranda location icazəsi verəcək; IP ilə birlikdə Admin → Info-da görünəcək.',
+  askLocationHint:
+    'Aktivdirsə alıcı «Bəli» basanda location icazəsi soruşulacaq; IP ilə birlikdə Admin → Info-da görünəcək.',
+  adminInfoDelete: 'Bu açılışı sil',
+  adminInfoDeleteOk: 'Açılış silindi',
+  adminInfoDeleteConfirm: 'Bu açılış qeydini silmək istəyirsiniz?',
+  adminInfoDeleteFail: 'Silmək alınmadı',
   actAllowCustom: 'Alıcı öz aktivitesini yaza bilsin',
   actAllowCustomHint:
     'İşarələsəniz, qəbul edən hazır variantlarla yanaşı boş sahəyə istədiyini yazıb göndərə bilər.',

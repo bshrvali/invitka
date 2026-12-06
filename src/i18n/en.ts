@@ -221,7 +221,11 @@ export const en: { [K in keyof typeof az]: string } = {
   varActivity: 'Activity',
   askLocation: 'Ask for browser location',
   askLocationHint:
-    'If checked, the recipient is asked for location on the first screen; it appears with the IP in Admin → Info.',
+    'If checked, the recipient is asked for location when they tap Yes; it appears with the IP in Admin → Info.',
+  adminInfoDelete: 'Delete this open',
+  adminInfoDeleteOk: 'Open deleted',
+  adminInfoDeleteConfirm: 'Delete this open record?',
+  adminInfoDeleteFail: 'Couldn’t delete',
   actAllowCustom: 'Let the recipient type their own activity',
   actAllowCustomHint: 'If checked, they can pick a preset or write a custom idea.',
   actCustomOption: "I'll write my own…",

@@ -929,6 +929,17 @@ html[lang='en'] .opening-ribbon-grab::before {
   gap: 10px;
   margin-bottom: 10px;
   flex-wrap: wrap;
+  align-items: center;
+}
+.admin-visit-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-visit-delete {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
 }
 .admin-visit-grid {
   display: grid;
