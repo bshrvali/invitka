@@ -1,12 +1,11 @@
-/* Fonts via Google — local woff2 paths from the saved site are not bundled.
-   Noto Sans: clean Ə / Ş / Ö / Ü glyphs on invite action buttons. */
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Noto+Sans:wght@700;800&family=Unbounded:wght@700&display=swap');
+/* Fonts via Google — Fraunces (display) + Outfit (UI) + Noto Sans (AZ glyphs). */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans:wght@700;800&family=Outfit:wght@400;500;600;700&display=swap');
 
 .mini-btn,
 .phone .screen .mini-btn,
 .invite-answers .mini-btn,
 .invite-card .mini-btn {
-  font-family: 'Noto Sans', 'Segoe UI', Manrope, system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-weight: 700;
   letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
@@ -26,7 +25,7 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(58, 42, 36, 0.45);
+  background: rgba(23, 28, 36, 0.48);
   backdrop-filter: blur(8px);
 }
 .consent-card {
@@ -60,7 +59,7 @@
   color: #fff;
   background:
     radial-gradient(ellipse at 35% 35%, rgba(255, 255, 255, 0.12), transparent 65%),
-    linear-gradient(145deg, rgba(66, 40, 55, 0.92), rgba(255, 107, 107, 0.88));
+    linear-gradient(145deg, color-mix(in srgb, var(--coral) 55%, #1a2230), color-mix(in srgb, var(--coral) 78%, #2f7a72));
 }
 .opening-layer .opening-copy {
   pointer-events: none;
@@ -86,7 +85,7 @@
   cursor: pointer;
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-size: 34px;
   width: 72px;
   height: 72px;
@@ -105,7 +104,7 @@
   height: auto;
   padding: 14px 22px;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   font-family: var(--font);
 }
 .fog-opening .fog-glass {
@@ -239,71 +238,87 @@
   position: sticky;
   top: 0;
   z-index: 60;
-  backdrop-filter: blur(14px);
-  background: rgba(255, 247, 241, 0.82);
+  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--cream) 88%, transparent);
   border-bottom: 1px solid var(--line);
 }
 .app-topbar-inner {
   display: flex;
   align-items: center;
-  gap: 16px;
-  min-height: 64px;
+  gap: 14px;
+  min-height: 60px;
 }
 .app-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   text-decoration: none;
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 18px;
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: -0.03em;
   color: var(--ink);
 }
 .app-brand-mark {
-  font-size: 22px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--grad-brand);
+  color: #fff;
+  font-size: 13px;
+  font-family: var(--font);
+  font-weight: 700;
   line-height: 1;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 .app-menu {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-left: 8px;
+  gap: 4px;
+  margin-left: 6px;
   flex: 1;
   min-width: 0;
 }
 .app-menu-link {
   text-decoration: none;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
   color: var(--ink-soft);
   padding: 8px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
+  border-bottom: 2px solid transparent;
 }
-.app-menu-link:hover,
+.app-menu-link:hover {
+  color: var(--ink);
+  background: var(--cream-2);
+}
 .app-menu-link.on {
   color: var(--ink);
-  background: rgba(255, 107, 107, 0.12);
+  background: transparent;
+  border-bottom-color: var(--coral);
 }
 .lang-switch {
   display: inline-flex;
-  padding: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.7);
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: #fff;
   border: 1px solid var(--line);
   margin-left: auto;
 }
 .lang-btn {
   border: 0;
   background: transparent;
-  font: 800 12px/1 var(--font);
-  letter-spacing: 0.04em;
-  padding: 8px 12px;
-  border-radius: 999px;
+  font: 600 12px/1 var(--font);
+  letter-spacing: 0.02em;
+  padding: 8px 11px;
+  border-radius: 7px;
   cursor: pointer;
   color: var(--ink-soft);
 }
 .lang-btn[aria-pressed='true'] {
-  background: var(--grad-brand);
+  background: var(--ink);
   color: #fff;
 }
 .created-card .created-actions {
@@ -333,23 +348,24 @@
   }
   .app-shell--invite .invite-stage {
     min-height: min(780px, calc(100vh - 48px));
-    border-radius: 36px;
-    box-shadow: var(--shadow-lg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid rgba(255, 255, 255, 0.12);
   }
 }
 .invite-page {
-  min-height: calc(100vh - 64px);
+  min-height: calc(100vh - 60px);
   display: grid;
   place-items: center;
-  padding: 24px 16px 48px;
+  padding: 28px 16px 56px;
 }
 .invite-stage {
   position: relative;
   width: min(440px, 100%);
   min-height: min(780px, calc(100vh - 120px));
-  border-radius: 36px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
   color: #fff;
   display: flex;
   flex-direction: column;
@@ -390,13 +406,13 @@
 }
 .invite-answers .mini-btn,
 .invite-card .mini-btn {
-  padding: 14px 26px;
-  border-radius: 100px;
+  padding: 13px 22px;
+  border-radius: var(--radius);
   font-weight: 700;
   border: 0;
   font-size: 16px;
   cursor: pointer;
-  font-family: 'Noto Sans', 'Segoe UI', Manrope, system-ui, sans-serif;
+  font-family: var(--font-ui);
 }
 .invite-countdown {
   display: flex;
@@ -408,7 +424,7 @@
 .invite-countdown > div {
   min-width: 64px;
   padding: 12px 10px;
-  border-radius: 16px;
+  border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
@@ -459,9 +475,9 @@
 .invite-badge {
   margin-top: 12px;
   padding: 10px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.18);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 13px;
 }
 .invite-album {
@@ -638,7 +654,7 @@
   margin: 8px 0 18px;
   padding: 14px;
   border-radius: 18px;
-  border: 1px solid rgba(255, 107, 107, 0.22);
+  border: 1px solid var(--accent-mid);
   background: var(--cream);
   cursor: pointer;
 }
@@ -708,7 +724,7 @@ html[lang='en'] .opening-ribbon-grab::before {
   padding-bottom: 64px;
 }
 .admin-hero {
-  margin: 28px 0 22px;
+  margin: 32px 0 28px;
 }
 .admin-hero h1 {
   font-family: var(--font-display);
@@ -750,7 +766,7 @@ html[lang='en'] .opening-ribbon-grab::before {
   gap: 14px;
 }
 .admin-card {
-  padding: 20px 22px;
+  padding: 18px 20px;
 }
 .admin-card-top {
   display: flex;
@@ -765,24 +781,23 @@ html[lang='en'] .opening-ribbon-grab::before {
   min-width: 0;
 }
 .admin-id {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 15px;
+  font-family: var(--font-mono);
+  font-size: 14px;
   letter-spacing: 0.02em;
 }
 .admin-status {
   flex: 0 0 auto;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(58, 42, 36, 0.08);
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--cream-2);
   color: var(--ink-soft);
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 .admin-status.answered {
-  background: rgba(56, 239, 125, 0.16);
-  color: #0f7a45;
+  background: var(--success-soft);
+  color: var(--success);
 }
 .admin-question {
   margin: 0 0 8px;
@@ -806,8 +821,8 @@ html[lang='en'] .opening-ribbon-grab::before {
   height: 40px;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.72);
+  border-radius: var(--radius-sm);
+  background: #fff;
   color: var(--ink);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
@@ -817,8 +832,8 @@ html[lang='en'] .opening-ribbon-grab::before {
   height: 18px;
 }
 .admin-icon-btn:hover:not(:disabled) {
-  background: rgba(255, 107, 107, 0.12);
-  border-color: rgba(255, 107, 107, 0.35);
+  background: var(--accent-mid);
+  border-color: var(--accent-mid);
 }
 .admin-icon-btn:disabled {
   opacity: 0.35;
@@ -833,7 +848,7 @@ html[lang='en'] .opening-ribbon-grab::before {
 }
 .admin-maps-link {
   color: var(--coral);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -907,7 +922,7 @@ html[lang='en'] .opening-ribbon-grab::before {
 }
 .admin-info-count {
   margin: 0 0 12px;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 13px;
 }
 .admin-visit-list {
@@ -921,7 +936,7 @@ html[lang='en'] .opening-ribbon-grab::before {
   padding: 14px;
   border-radius: 16px;
   border: 1px solid var(--line);
-  background: rgba(255, 247, 241, 0.7);
+  background: color-mix(in srgb, var(--cream) 70%, transparent);
 }
 .admin-visit-top {
   display: flex;
@@ -949,7 +964,7 @@ html[lang='en'] .opening-ribbon-grab::before {
 }
 .admin-visit-grid dt {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink-soft);
   text-transform: uppercase;
   letter-spacing: 0.04em;

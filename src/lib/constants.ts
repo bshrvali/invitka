@@ -73,15 +73,15 @@ export interface InviteState {
 const dict = (lang: Lang) => (lang === 'en' ? en : az);
 
 export const THEME_META: { id: ThemeId; css: string; nameKey: keyof typeof az }[] = [
-  { id: 'coral', css: 'linear-gradient(150deg,#FF6B6B,#FF9E5E)', nameKey: 'vibeCoral' },
-  { id: 'rose', css: 'linear-gradient(150deg,#FF7EA8,#FFC3A0)', nameKey: 'vibeRose' },
-  { id: 'lavender', css: 'linear-gradient(150deg,#A18CD1,#FBC2EB)', nameKey: 'vibeLavender' },
-  { id: 'ocean', css: 'linear-gradient(150deg,#43C6AC,#4A90E2)', nameKey: 'vibeOcean' },
-  { id: 'sunset', css: 'linear-gradient(150deg,#F79D00,#FF5E62)', nameKey: 'vibeSunset' },
-  { id: 'berry', css: 'linear-gradient(150deg,#C31432,#8E2DE2)', nameKey: 'vibeBerry' },
-  { id: 'night', css: 'linear-gradient(150deg,#0F2027,#2C5364)', nameKey: 'vibeNight' },
-  { id: 'mint', css: 'linear-gradient(150deg,#38EF7D,#11998E)', nameKey: 'vibeMint' },
-  { id: 'aurora', css: 'linear-gradient(160deg,#12123a,#243b55)', nameKey: 'vibeAurora' },
+  { id: 'coral', css: 'linear-gradient(150deg,#9E3D55,#C45C48)', nameKey: 'vibeCoral' },
+  { id: 'rose', css: 'linear-gradient(150deg,#B45A78,#D9A08C)', nameKey: 'vibeRose' },
+  { id: 'lavender', css: 'linear-gradient(150deg,#6E6A9A,#B8A4C9)', nameKey: 'vibeLavender' },
+  { id: 'ocean', css: 'linear-gradient(150deg,#2F7A72,#4A90A8)', nameKey: 'vibeOcean' },
+  { id: 'sunset', css: 'linear-gradient(150deg,#C46B2D,#9E3D55)', nameKey: 'vibeSunset' },
+  { id: 'berry', css: 'linear-gradient(150deg,#8B2F4A,#6B3A6E)', nameKey: 'vibeBerry' },
+  { id: 'night', css: 'linear-gradient(150deg,#171C24,#2C5364)', nameKey: 'vibeNight' },
+  { id: 'mint', css: 'linear-gradient(150deg,#2F7A72,#1F7A4D)', nameKey: 'vibeMint' },
+  { id: 'aurora', css: 'linear-gradient(160deg,#1A2230,#355A73)', nameKey: 'vibeAurora' },
 ];
 
 /** @deprecated use THEME_META + t() */

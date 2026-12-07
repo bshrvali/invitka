@@ -29,7 +29,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="wrap app-topbar-inner">
             <Link to="/" className="app-brand">
               <span className="app-brand-mark" aria-hidden="true">
-                💌
+                ik
               </span>
               <span className="app-brand-name">{t('appName')}</span>
             </Link>

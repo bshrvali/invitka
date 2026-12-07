@@ -18,15 +18,15 @@ type MountOpts = {
 };
 
 const COLORS: Record<ThemeId, string> = {
-  coral: '#a14653',
-  rose: '#9c4264',
-  lavender: '#795196',
-  ocean: '#36748a',
-  sunset: '#a85932',
-  berry: '#852d72',
-  night: '#355a73',
-  mint: '#347361',
-  aurora: '#555792',
+  coral: '#9E3D55',
+  rose: '#B45A78',
+  lavender: '#6E6A9A',
+  ocean: '#2F7A72',
+  sunset: '#C46B2D',
+  berry: '#8B2F4A',
+  night: '#355A73',
+  mint: '#2F7A72',
+  aurora: '#355A73',
 };
 
 const GESTURES = new Set(['ribbon', 'heart', 'fog', 'note']);

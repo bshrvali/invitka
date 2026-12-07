@@ -1,8 +1,57 @@
-.draft-bar { position:fixed; z-index:55; top:max(16px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); box-sizing:border-box; width:calc(100% - 32px); max-width:460px; padding:20px; border:1px solid #e2cdd7; border-radius:22px; background:#fffafc; box-shadow:0 12px 44px #573b4826; color:#684655; font:13px/1.6 Manrope,sans-serif; }
-.draft-bar strong { display:block; color:#573b48; font-size:16px; }
-.draft-bar p { margin:5px 0 0; }
-.draft-bar[hidden],.draft-offer[hidden] { display:none; }
-.draft-offer { display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-top:10px; }
-.draft-offer button { font:600 13px/1.5 Manrope,sans-serif; border:0; border-radius:100px; background:#a94d73; color:#fff; padding:11px 18px; min-height:44px; cursor:pointer; }
-.draft-offer .secondary { background:#f1e6eb; color:#704558; }
-.draft-offer button:focus-visible { outline:3px solid #b15483; outline-offset:3px; }
+.draft-bar {
+  position: fixed;
+  z-index: 55;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: 460px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-md);
+  color: var(--ink-soft);
+  font: 13px/1.6 var(--font);
+}
+.draft-bar strong {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+.draft-bar p {
+  margin: 5px 0 0;
+}
+.draft-bar[hidden],
+.draft-offer[hidden] {
+  display: none;
+}
+.draft-offer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  align-items: center;
+  margin-top: 10px;
+}
+.draft-offer button {
+  font: 600 13px/1.5 var(--font);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--coral);
+  color: #fff;
+  padding: 11px 16px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.draft-offer .secondary {
+  background: var(--cream-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.draft-offer button:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 3px;
+}
